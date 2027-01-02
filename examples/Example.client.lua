@@ -18,6 +18,7 @@ local Window = Zayro.new({
     Subtitle = "BLOX FRUITS  /  ADVANCED CONTROL CENTER",
     Size = UDim2.fromOffset(760, 485),
     MinimizeImage = "rbxassetid://74734086016648",
+    ToggleKey = Enum.KeyCode.RightControl,
 })
 
 -- MAIN
@@ -30,17 +31,35 @@ Overview:AddLabel("This is a styled information card. Labels now have their own 
 local Farming = Main:CreateSection("Farming")
 Farming:AddToggle("Auto Farm Level", false, function(state)
     print("[Zayro] Auto Farm Level:", state)
+    refreshDashboard()
 end)
 Farming:AddToggle("Auto Farm Boss", false, function(state)
     print("[Zayro] Auto Farm Boss:", state)
+    refreshDashboard()
 end)
 Farming:AddToggle("Auto Farm Bone", false, function(state)
     print("[Zayro] Auto Farm Bone:", state)
+    refreshDashboard()
 end)
 Farming:AddButton("Stop All Features", function()
     print("[Zayro] Stop All pressed")
     Window:Notify("Zayro Hub", "Stop All button pressed.")
 end)
+
+-- DASHBOARD
+local Dashboard = Window:CreateTab("Dashboard", "target")
+local Dash = Dashboard:CreateSection("Live Overview")
+local tabCountLabel = Dash:AddLabel("Tabs: loading...")
+local sessionCountLabel = Dash:AddLabel("Sessions: loading...")
+local toggleCountLabel = Dash:AddLabel("Active toggles: 0")
+local function refreshDashboard()
+    local stats = Window:GetStats()
+    tabCountLabel.Text = "Tabs available: " .. stats.Tabs
+    sessionCountLabel.Text = "Sessions available: " .. stats.Sessions
+    toggleCountLabel.Text = "Active toggles: " .. stats.ActiveToggles
+end
+refreshDashboard()
+Dash:AddButton("Refresh dashboard", refreshDashboard, "Update the interface statistics.")
 
 -- QUEST
 local Quest = Window:CreateTab("Quest", "swords")
@@ -92,9 +111,30 @@ end)
 Interface:AddToggle("Compact Mode", false, function(state)
     print("Compact mode:", state)
 end)
+Interface:AddButton("Crimson theme", function()
+    Window:SetAccent(Color3.fromRGB(235, 48, 65))
+    Window:Notify("Appearance", "Crimson accent applied.")
+end, "Restore the default Zayro red.")
+Interface:AddButton("Ocean theme", function()
+    Window:SetAccent(Color3.fromRGB(55, 145, 235))
+    Window:Notify("Appearance", "Ocean accent applied.")
+end, "Switch the accent to blue.")
+Interface:AddButton("Violet theme", function()
+    Window:SetAccent(Color3.fromRGB(151, 91, 235))
+    Window:Notify("Appearance", "Violet accent applied.")
+end, "Switch the accent to violet.")
+Interface:AddSlider("Window scale", 55, 125, 100, function(value)
+    Window:SetScale(value / 100)
+end)
+Interface:AddSlider("Panel transparency", 0, 45, 0, function(value)
+    Window:SetTransparency(value / 100)
+end)
+Interface:AddLabel("Search functions from the search field at the top of the content area.")
+Interface:AddLabel("Keyboard shortcut: Right Control. On mobile, use the floating image.")
 Interface:AddButton("Test Notification", function()
     Window:Notify("Zayro Hub", "The notification system is working.")
-end)
+    Window:Notify("Second notification", "Notifications stack instead of overlapping.")
+end, "Show stacked notifications with a timer bar.")
 
 local About = Settings:CreateSection("About")
 About:AddLabel("Zayro Hub UI Library")
