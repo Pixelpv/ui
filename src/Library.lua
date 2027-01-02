@@ -767,6 +767,98 @@ function Zayro:CreateTab(name, icon)
             return item
         end
 
+        function sectionApi:AddImageLabel(caption, imageId, description)
+            local holder = row(description and 66 or 50, caption)
+            local card = make("Frame", {
+                Size = UDim2.fromScale(1, 1),
+                BackgroundColor3 = C.Card,
+                BorderSizePixel = 0,
+            }, holder)
+            round(card, 9)
+            outline(card, C.Border, 0.28)
+
+            local image = make("ImageLabel", {
+                Name = "LabelImage",
+                Position = UDim2.fromOffset(9, 8),
+                Size = UDim2.fromOffset(34, 34),
+                BackgroundColor3 = C.Raised,
+                Image = tostring(imageId or ""),
+                ScaleType = Enum.ScaleType.Crop,
+                BorderSizePixel = 0,
+            }, card)
+            round(image, 7)
+
+            local titleLabel = text(card, caption, 10, C.Text, Enum.Font.GothamSemibold)
+            titleLabel.Position = UDim2.fromOffset(52, description and 8 or 0)
+            titleLabel.Size = UDim2.new(1, -62, 0, description and 21 or 50)
+            titleLabel.TextWrapped = true
+            if description then
+                local detail = text(card, description, 8, C.Muted, Enum.Font.Gotham)
+                detail.Position = UDim2.fromOffset(52, 30)
+                detail.Size = UDim2.new(1, -62, 0, 25)
+                detail.TextWrapped = true
+            end
+            return {Frame = card, Image = image, Title = titleLabel}
+        end
+
+        function sectionApi:AddImageToggle(caption, imageId, default, callback)
+            local holder = row(50, caption)
+            local image = make("ImageLabel", {
+                Name = "ToggleImage",
+                Position = UDim2.fromOffset(0, 8),
+                Size = UDim2.fromOffset(34, 34),
+                BackgroundColor3 = C.Raised,
+                Image = tostring(imageId or ""),
+                ScaleType = Enum.ScaleType.Crop,
+                BorderSizePixel = 0,
+            }, holder)
+            round(image, 7)
+            local name = text(holder, caption, 10, C.Text, Enum.Font.GothamMedium)
+            name.Position = UDim2.fromOffset(44, 0)
+            name.Size = UDim2.new(1, -105, 1, 0)
+            name.TextWrapped = true
+
+            local switch = make("TextButton", {
+                AnchorPoint = Vector2.new(1, 0.5),
+                Position = UDim2.new(1, 0, 0.5, 0),
+                Size = UDim2.fromOffset(43, 24),
+                BackgroundColor3 = C.Raised,
+                Text = "",
+                AutoButtonColor = false,
+            }, holder)
+            round(switch, 12)
+            outline(switch, C.Border, 0.25)
+            local knob = make("Frame", {
+                Position = UDim2.fromOffset(3, 3),
+                Size = UDim2.fromOffset(18, 18),
+                BackgroundColor3 = Color3.fromRGB(190, 192, 201),
+                BorderSizePixel = 0,
+            }, switch)
+            round(knob, 10)
+
+            local state = default == true
+            if state then self.ActiveToggles = (self.ActiveToggles or 0) + 1 end
+            local function set(value)
+                local nextState = value == true
+                if state ~= nextState then
+                    self.ActiveToggles = math.max(0, self.ActiveToggles + (nextState and 1 or -1))
+                end
+                state = nextState
+                animate(switch, {BackgroundColor3 = state and C.Red or C.Raised})
+                animate(knob, {
+                    Position = state and UDim2.fromOffset(22, 3) or UDim2.fromOffset(3, 3),
+                    BackgroundColor3 = C.White,
+                })
+                if callback then callback(state) end
+            end
+            if state then
+                switch.BackgroundColor3 = C.Red
+                knob.Position = UDim2.fromOffset(22, 3)
+            end
+            switch.MouseButton1Click:Connect(function() set(not state) end)
+            return {Set = set, Get = function() return state end, Image = image}
+        end
+
         function sectionApi:AddDropdown(caption, values, callback)
             values = values or {}
             local holder = row(61, caption)
