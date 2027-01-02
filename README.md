@@ -14,7 +14,7 @@ A lightweight Roblox Luau interface library for Zayro Hub, designed to be loaded
 
 ## Run from an executor
 
-Copy the complete script from [examples/Executor.lua](examples/Executor.lua) and execute it in your executor.
+Copy the complete script from [examples/Example.client.lua](examples/Executor.lua) and execute it in your executor.
 
 The example downloads `src/Library.lua` from this repository using `game:HttpGet` and evaluates it with `loadstring`. Your executor must support those functions and permit the request. No ModuleScript or Roblox Studio setup is required.
 
