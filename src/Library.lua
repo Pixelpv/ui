@@ -721,6 +721,7 @@ function Zayro:CreateTab(name, icon)
             }, switch)
             round(knob, 10)
             local state = default == true
+            if state then self.ActiveToggles = (self.ActiveToggles or 0) + 1 end
             local function set(value)
                 local nextState = value == true
                 if state ~= nextState then
