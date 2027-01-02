@@ -481,15 +481,16 @@ function Zayro:CreateTab(name, icon)
                 local alpha = math.clamp((input.Position.X - bar.AbsolutePosition.X) / bar.AbsoluteSize.X, 0, 1)
                 set(min + (max - min) * alpha)
             end
-            bar.MouseButton1Down:Connect(update)
-            bar.MouseButton1Down:Connect(function()
+            bar.InputBegan:Connect(function(input)
+                if input.UserInputType ~= Enum.UserInputType.MouseButton1 and input.UserInputType ~= Enum.UserInputType.Touch then return end
+                update(input)
                 local moveConnection
                 local endConnection
-                moveConnection = UserInputService.InputChanged:Connect(function(input)
-                    if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then update(input) end
+                moveConnection = UserInputService.InputChanged:Connect(function(changed)
+                    if changed.UserInputType == Enum.UserInputType.MouseMovement or changed.UserInputType == Enum.UserInputType.Touch then update(changed) end
                 end)
-                endConnection = UserInputService.InputEnded:Connect(function(input)
-                    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+                endConnection = UserInputService.InputEnded:Connect(function(ended)
+                    if ended.UserInputType == Enum.UserInputType.MouseButton1 or ended.UserInputType == Enum.UserInputType.Touch then
                         moveConnection:Disconnect()
                         endConnection:Disconnect()
                     end
