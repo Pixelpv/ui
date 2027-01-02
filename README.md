@@ -7,7 +7,8 @@ A lightweight Roblox Luau interface library for Zayro Hub, designed to be loaded
 - Dark surfaces with red accents
 - Draggable window
 - Sidebar tabs with built-in Lucide-style vector icons
-- Sections and scrolling pages
+- Horizontal session navigation at the top of each tab, with scrollable session content
+- Floating image button to restore the minimized window
 - Buttons, toggles, labels, dropdowns and sliders
 - Toast notifications
 - Touch-friendly input support
@@ -27,6 +28,7 @@ local Zayro = loadstring(game:HttpGet(LibraryURL))()
 local Window = Zayro.new({
     Title = "ZAYRO HUB",
     Subtitle = "BLOX FRUITS  •  CONTROL CENTER",
+    MinimizeImage = "rbxassetid://74734086016648",
 })
 
 local Main = Window:CreateTab("Main", "house")
@@ -47,12 +49,13 @@ Window:Notify("Zayro Hub", "Loaded successfully")
 
 - `Zayro.new(options)` — creates the window.
 - `Window:CreateTab(name, icon)` — creates a tab. Use built-in icon names such as `house`, `swords`, `waves`, `settings`, `compass`, `shield`, `anchor`, `target`, `ship`, `skull`, `crown`, `map`, `zap`, `backpack`, `scroll`, or `fruit`. Existing text/emoji glyphs remain supported as a fallback.
-- `Tab:CreateSection(name)` — creates a section.
+- `Tab:CreateSection(name)` — creates a session tab in the horizontal bar at the top of the selected page; its controls appear below.
 - `Section:AddButton(text, callback)`
 - `Section:AddToggle(text, default, callback)` — returns `Set(value)` and `Get()`.
 - `Section:AddLabel(text)`
 - `Section:AddDropdown(text, values, callback)` — returns `Get()`.
 - `Section:AddSlider(text, min, max, default, callback)` — returns `Set(value)` and `Get()`.
+- `Window:Minimize()` / `Window:Maximize()` — minimize to and restore from the floating image button.
 - `Window:Notify(title, message, duration)`
 - `Window:Destroy()`
 
