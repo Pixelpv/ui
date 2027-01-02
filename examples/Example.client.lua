@@ -17,6 +17,7 @@ local Window = Zayro.new({
     Title = "ZAYRO HUB",
     Subtitle = "BLOX FRUITS  /  ADVANCED CONTROL CENTER",
     Size = UDim2.fromOffset(760, 485),
+    MinimizeImage = "rbxassetid://74734086016648",
 })
 
 -- MAIN
