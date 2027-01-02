@@ -804,9 +804,6 @@ function Zayro:Minimize()
     if self.Destroyed or self.Minimized then return end
     self.Minimized = true
     if self.Main then self.Main.Visible = false end
-    if self.MinimizeButton and self.MinimizeButton.Parent then
-        self.MinimizeButton:Destroy()
-    end
     local floating = make("ImageButton", {
         Name = "ZayroRestore",
         Position = UDim2.new(0, 22, 0.68, 0),
