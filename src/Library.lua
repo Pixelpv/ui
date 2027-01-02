@@ -78,6 +78,131 @@ local function text(parent, value, size, color, font)
     }, parent)
 end
 
+
+-- Lightweight Lucide-style line icons rendered with Roblox UI primitives.
+-- Use names such as "house", "swords", "waves", or "settings" in CreateTab.
+local function createTabIcon(parent, iconName, color)
+    local key = string.lower(tostring(iconName or ""))
+    local root = make("Frame", {
+        Name = "VectorIcon",
+        Size = UDim2.fromOffset(24, 24),
+        BackgroundTransparency = 1,
+        BorderSizePixel = 0,
+    }, parent)
+    local parts = {}
+
+    local function line(x, y, w, h, rotation)
+        local part = make("Frame", {
+            Position = UDim2.fromOffset(x, y),
+            Size = UDim2.fromOffset(w, h or 2),
+            Rotation = rotation or 0,
+            BackgroundColor3 = color or C.Muted,
+            BorderSizePixel = 0,
+        }, root)
+        round(part, 2)
+        table.insert(parts, part)
+        return part
+    end
+
+    local function ring(x, y, diameter, thickness)
+        local part = make("Frame", {
+            Position = UDim2.fromOffset(x, y),
+            Size = UDim2.fromOffset(diameter, diameter),
+            BackgroundTransparency = 1,
+            BorderSizePixel = 0,
+        }, root)
+        round(part, diameter)
+        local edge = outline(part, color or C.Muted, 0)
+        edge.Thickness = thickness or 2
+        table.insert(parts, edge)
+        return part
+    end
+
+    local function rect(x, y, w, h, radius)
+        local part = make("Frame", {
+            Position = UDim2.fromOffset(x, y),
+            Size = UDim2.fromOffset(w, h),
+            BackgroundTransparency = 1,
+            BorderSizePixel = 0,
+        }, root)
+        round(part, radius or 3)
+        local edge = outline(part, color or C.Muted, 0)
+        edge.Thickness = 2
+        table.insert(parts, edge)
+        return part
+    end
+
+    if key == "house" or key == "home" then
+        line(3, 10, 11, 2, -42); line(11, 10, 11, 2, 42)
+        line(6, 10, 2, 10); line(16, 10, 2, 10); line(6, 19, 12, 2)
+        line(11, 14, 2, 6)
+    elseif key == "swords" or key == "sword" then
+        line(4, 3, 19, 2, 45); line(2, 5, 7, 2, 45)
+        line(13, 17, 7, 2, 45); line(3, 17, 19, 2, -45)
+        line(2, 15, 7, 2, -45); line(13, 5, 7, 2, -45)
+    elseif key == "waves" or key == "sea" then
+        line(2, 6, 10, 2, 0); line(11, 6, 10, 2, 0)
+        line(2, 12, 9, 2, 0); line(10, 12, 11, 2, 0)
+        line(2, 18, 10, 2, 0); line(11, 18, 10, 2, 0)
+    elseif key == "settings" or key == "gear" then
+        ring(6, 6, 12, 2); ring(10, 10, 4, 2)
+        line(11, 1, 2, 5); line(11, 18, 2, 5)
+        line(1, 11, 5, 2); line(18, 11, 5, 2)
+        line(4, 4, 5, 2, 45); line(15, 4, 5, 2, -45)
+        line(4, 18, 5, 2, -45); line(15, 18, 5, 2, 45)
+    elseif key == "compass" then
+        ring(2, 2, 20, 2); line(10, 4, 4, 2, 45); line(10, 10, 4, 2, 45)
+    elseif key == "shield" then
+        line(4, 4, 16, 2); line(4, 4, 2, 10, -0); line(18, 4, 2, 10)
+        line(5, 13, 9, 2, 45); line(12, 13, 9, 2, -45)
+    elseif key == "anchor" then
+        ring(9, 2, 6, 2); line(11, 7, 2, 12); line(4, 11, 16, 2)
+        line(4, 12, 2, 6, 35); line(18, 12, 2, 6, -35); line(3, 17, 7, 2, 25); line(14, 17, 7, 2, -25)
+    elseif key == "target" then
+        ring(2, 2, 20, 2); ring(7, 7, 10, 2); ring(10, 10, 4, 2)
+    elseif key == "ship" then
+        line(2, 15, 20, 2); line(4, 17, 16, 2, 0)
+        line(5, 5, 2, 10); line(7, 5, 10, 2); line(16, 5, 2, 10)
+        line(11, 1, 2, 5)
+    elseif key == "skull" then
+        ring(4, 2, 16, 2); line(7, 15, 10, 2); line(8, 16, 2, 5); line(14, 16, 2, 5)
+        ring(7, 8, 3, 2); ring(14, 8, 3, 2)
+    elseif key == "crown" then
+        line(3, 8, 18, 2); line(4, 10, 2, 9); line(18, 10, 2, 9)
+        line(5, 18, 14, 2); line(3, 5, 2, 5, -25); line(11, 2, 2, 7); line(19, 5, 2, 5, 25)
+    elseif key == "map" then
+        rect(2, 4, 7, 16, 2); rect(9, 4, 7, 16, 2); rect(16, 4, 6, 16, 2)
+        line(10, 7, 2, 9, 0); line(17, 8, 2, 7, 0)
+    elseif key == "zap" then
+        line(12, 1, 2, 10, 20); line(7, 10, 11, 2, 0); line(10, 12, 2, 11, 20)
+    elseif key == "backpack" then
+        rect(5, 7, 14, 14, 4); line(8, 4, 8, 2); line(8, 4, 8, 2, 0)
+        line(8, 12, 8, 2); line(8, 16, 8, 2)
+    elseif key == "scroll" then
+        rect(5, 3, 14, 18, 3); line(8, 8, 8, 2); line(8, 12, 8, 2); line(8, 16, 5, 2)
+    elseif key == "fruit" then
+        ring(4, 7, 16, 2); line(11, 3, 2, 5, -15); line(12, 3, 7, 2, -25)
+    else
+        -- Preserve compatibility with existing emoji or text glyphs.
+        root:Destroy()
+        local fallback = text(parent, tostring(iconName or "◇"), 15, color or C.Muted, Enum.Font.GothamBold)
+        fallback.Size = UDim2.fromOffset(24, 39)
+        fallback.TextXAlignment = Enum.TextXAlignment.Center
+        return fallback, function(nextColor) fallback.TextColor3 = nextColor end
+    end
+
+    local function setColor(nextColor)
+        for _, part in ipairs(parts) do
+            if part:IsA("UIStroke") then
+                part.Color = nextColor
+            elseif part:IsA("Frame") then
+                part.BackgroundColor3 = nextColor
+            end
+        end
+    end
+    return root, setColor
+end
+
 local function animate(obj, props, duration)
     TweenService:Create(obj, TweenInfo.new(duration or 0.18, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), props):Play()
 end
@@ -318,22 +443,20 @@ function Zayro:CreateTab(name, icon)
         BorderSizePixel = 0,
     }, button)
     round(indicator, 3)
-    local iconLabel = text(button, icon or "◇", 15, C.Muted, Enum.Font.GothamBold)
-    iconLabel.Position = UDim2.fromOffset(12, 0)
-    iconLabel.Size = UDim2.fromOffset(24, 39)
-    iconLabel.TextXAlignment = Enum.TextXAlignment.Center
+    local iconLabel, setIconColor = createTabIcon(button, icon or "◇", C.Muted)
+    iconLabel.Position = UDim2.fromOffset(12, 7)
     local tabLabel = text(button, name, 11, C.Muted, Enum.Font.GothamSemibold)
     tabLabel.Position = UDim2.fromOffset(43, 0)
     tabLabel.Size = UDim2.new(1, -50, 1, 0)
 
-    local tab = {Name = name, Page = page, Button = button, Icon = iconLabel, Label = tabLabel}
+    local tab = {Name = name, Page = page, Button = button, Icon = iconLabel, SetIconColor = setIconColor, Label = tabLabel}
     table.insert(self.Tabs, tab)
 
     local function activate()
         for _, other in ipairs(self.Tabs) do
             other.Page.Visible = false
             animate(other.Button, {BackgroundColor3 = C.Sidebar})
-            other.Icon.TextColor3 = C.Muted
+            other.SetIconColor(C.Muted)
             other.Label.TextColor3 = C.Muted
             other.Indicator.BackgroundTransparency = 1
         end
@@ -341,7 +464,7 @@ function Zayro:CreateTab(name, icon)
         self.ActiveTab = tab
         self.PageTitle.Text = name
         animate(button, {BackgroundColor3 = C.RedSoft})
-        iconLabel.TextColor3 = C.Red
+        setIconColor(C.Red)
         tabLabel.TextColor3 = C.Text
         indicator.BackgroundTransparency = 0
     end
