@@ -13,6 +13,7 @@ local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 local CoreGui = game:GetService("CoreGui")
 
+local NotificationQueue = {}
 local C = {
     Base = Color3.fromRGB(10, 11, 15),
     Sidebar = Color3.fromRGB(14, 15, 20),
@@ -209,7 +210,7 @@ end
 
 function Zayro.new(options)
     options = options or {}
-    local self = setmetatable({Tabs = {}, ActiveTab = nil, Destroyed = false}, Zayro)
+    local self = setmetatable({Tabs = {}, ActiveTab = nil, Destroyed = false, SearchItems = {}, ActiveToggles = 0}, Zayro)
 
     local gui = make("ScreenGui", {
         Name = options.Name or "ZayroUI",
@@ -474,6 +475,8 @@ function Zayro.new(options)
         end)
     end)
 
+    self:SetKeybind(options.ToggleKey or Enum.KeyCode.RightControl)
+
     floating.Activated:Connect(function()
         if movedImage then
             movedImage = false
@@ -556,6 +559,8 @@ function Zayro:CreateTab(name, icon)
             other.Indicator.BackgroundTransparency = 1
         end
         page.Visible = true
+        page.Position = UDim2.fromOffset(5, 0)
+        animate(page, {Position = UDim2.fromOffset(0, 0)}, 0.20)
         self.ActiveTab = tab
         self.PageTitle.Text = name
         animate(button, {BackgroundColor3 = C.RedSoft})
@@ -604,6 +609,8 @@ function Zayro:CreateTab(name, icon)
                 other.Button.TextColor3 = C.Muted
             end
             panel.Visible = true
+            panel.Position = UDim2.fromOffset(0, 5)
+            animate(panel, {Position = UDim2.fromOffset(0, 0)}, 0.18)
             sessionButton.BackgroundColor3 = C.RedSoft
             sessionButton.TextColor3 = C.Text
             api.ActiveSession = session
@@ -616,12 +623,15 @@ function Zayro:CreateTab(name, icon)
         local section = panel
         inset(section, 14, 14, 12, 13)
         local sectionApi = {}
-        local function row(height)
-            return make("Frame", {Size = UDim2.new(1, 0, 0, height or 36), BackgroundTransparency = 1}, section)
+        local function row(height, searchText)
+            local holder = make("Frame", {Size = UDim2.new(1, 0, 0, height or 36), BackgroundTransparency = 1}, section)
+            holder:SetAttribute("ZayroSearchText", tostring(searchText or ""))
+            table.insert(self.SearchItems, holder)
+            return holder
         end
 
-        function sectionApi:AddButton(caption, callback)
-            local holder = row(36)
+        function sectionApi:AddButton(caption, callback, tooltipText)
+            local holder = row(36, caption)
             local btn = make("TextButton", {
                 Size = UDim2.fromScale(1, 1),
                 BackgroundColor3 = C.Raised,
@@ -644,14 +654,31 @@ function Zayro:CreateTab(name, icon)
             arrow.TextXAlignment = Enum.TextXAlignment.Center
             arrow.Position = UDim2.new(1, -27, 0, 0)
             arrow.Size = UDim2.fromOffset(20, 36)
-            btn.MouseEnter:Connect(function() animate(btn, {BackgroundColor3 = C.Hover}) end)
-            btn.MouseLeave:Connect(function() animate(btn, {BackgroundColor3 = C.Raised}) end)
+            local tip
+            btn.MouseEnter:Connect(function()
+                animate(btn, {BackgroundColor3 = C.Hover})
+                if tooltipText and tostring(tooltipText) ~= "" then
+                    tip = make("TextLabel", {
+                        Text = tostring(tooltipText), TextSize = 9, Font = Enum.Font.Gotham,
+                        TextColor3 = C.Text, BackgroundColor3 = C.Panel,
+                        BorderSizePixel = 0, AutomaticSize = Enum.AutomaticSize.XY,
+                        Position = UDim2.new(0, 8, 1, 3), ZIndex = 80,
+                    }, btn)
+                    inset(tip, 8, 8, 5, 5)
+                    round(tip, 6)
+                    outline(tip, C.Border, 0.1)
+                end
+            end)
+            btn.MouseLeave:Connect(function()
+                animate(btn, {BackgroundColor3 = C.Raised})
+                if tip then tip:Destroy(); tip = nil end
+            end)
             btn.MouseButton1Click:Connect(function() if callback then task.spawn(callback) end end)
             return btn
         end
 
         function sectionApi:AddToggle(caption, default, callback)
-            local holder = row(35)
+            local holder = row(35, caption)
             local name = text(holder, caption, 10, C.Text, Enum.Font.GothamMedium)
             name.Size = UDim2.new(1, -65, 1, 0)
             local switch = make("TextButton", {
@@ -673,7 +700,11 @@ function Zayro:CreateTab(name, icon)
             round(knob, 10)
             local state = default == true
             local function set(value)
-                state = value == true
+                local nextState = value == true
+                if state ~= nextState then
+                    self.ActiveToggles = math.max(0, self.ActiveToggles + (nextState and 1 or -1))
+                end
+                state = nextState
                 animate(switch, {BackgroundColor3 = state and C.Red or C.Raised})
                 animate(knob, {
                     Position = state and UDim2.fromOffset(22, 3) or UDim2.fromOffset(3, 3),
@@ -690,7 +721,7 @@ function Zayro:CreateTab(name, icon)
         end
 
         function sectionApi:AddLabel(caption)
-            local holder = row(42)
+            local holder = row(42, caption)
             local card = make("Frame", {
                 Size = UDim2.fromScale(1, 1),
                 BackgroundColor3 = C.Card,
@@ -715,7 +746,7 @@ function Zayro:CreateTab(name, icon)
 
         function sectionApi:AddDropdown(caption, values, callback)
             values = values or {}
-            local holder = row(61)
+            local holder = row(61, caption)
             local name = text(holder, caption, 9, C.Muted, Enum.Font.GothamMedium)
             name.Size = UDim2.new(1, 0, 0, 17)
             local selected = values[1] or "Select"
@@ -777,7 +808,7 @@ function Zayro:CreateTab(name, icon)
         end
 
         function sectionApi:AddSlider(caption, min, max, default, callback)
-            local holder = row(57)
+            local holder = row(57, caption)
             local name = text(holder, caption, 9, C.Muted, Enum.Font.GothamMedium)
             name.Size = UDim2.new(1, -55, 0, 18)
             local valueLabel = text(holder, tostring(default or min), 10, C.Text, Enum.Font.GothamBold)
@@ -845,9 +876,11 @@ end
 
 function Zayro:Notify(titleText, message, duration)
     if self.Destroyed then return end
+    duration = duration or 3
+    local slot = #NotificationQueue + 1
     local toast = make("Frame", {
         AnchorPoint = Vector2.new(1, 1),
-        Position = UDim2.new(1, -20, 1, 90),
+        Position = UDim2.new(1, -20, 1, 100 + (slot - 1) * 91),
         Size = UDim2.fromOffset(285, 82),
         BackgroundColor3 = C.Panel,
         BorderSizePixel = 0,
@@ -866,12 +899,31 @@ function Zayro:Notify(titleText, message, duration)
     body.Size = UDim2.new(1, -30, 0, 34)
     body.TextWrapped = true
     body.ZIndex = 51
-    animate(toast, {Position = UDim2.new(1, -20, 1, -20)}, 0.24)
-    task.delay(duration or 3, function()
+    local timerTrack = make("Frame", {
+        Position = UDim2.new(0, 16, 1, -7), Size = UDim2.new(1, -32, 0, 2),
+        BackgroundColor3 = C.Raised, BorderSizePixel = 0, ZIndex = 51,
+    }, toast)
+    round(timerTrack, 2)
+    local timerFill = make("Frame", {
+        Size = UDim2.fromScale(1, 1), BackgroundColor3 = C.Red,
+        BorderSizePixel = 0, ZIndex = 52,
+    }, timerTrack)
+    round(timerFill, 2)
+    table.insert(NotificationQueue, toast)
+    local targetY = 20 + (slot - 1) * 91
+    animate(toast, {Position = UDim2.new(1, -20, 1, -targetY)}, 0.24)
+    TweenService:Create(timerFill, TweenInfo.new(duration, Enum.EasingStyle.Linear), {Size = UDim2.new(0, 0, 1, 0)}):Play()
+    task.delay(duration, function()
         if toast.Parent then
-            animate(toast, {Position = UDim2.new(1, -20, 1, 90)}, 0.2)
+            animate(toast, {Position = UDim2.new(1, -20, 1, 100)}, 0.2)
             task.wait(0.22)
             if toast.Parent then toast:Destroy() end
+        end
+        for i, item in ipairs(NotificationQueue) do
+            if item == toast then table.remove(NotificationQueue, i); break end
+        end
+        for i, item in ipairs(NotificationQueue) do
+            if item.Parent then animate(item, {Position = UDim2.new(1, -20, 1, -(20 + (i - 1) * 91))}, 0.18) end
         end
     end)
 end
@@ -910,8 +962,77 @@ function Zayro:Maximize()
     end
 end
 
+function Zayro:SetKeybind(keyCode)
+    self.ToggleKey = keyCode or Enum.KeyCode.RightControl
+    if self.KeyConnection then self.KeyConnection:Disconnect() end
+    self.KeyConnection = UserInputService.InputBegan:Connect(function(input, processed)
+        if processed or UserInputService:GetFocusedTextBox() then return end
+        if input.KeyCode == self.ToggleKey then
+            if self.Minimized then self:Maximize() else self:Minimize() end
+        end
+    end)
+end
+
+function Zayro:Search(query)
+    query = string.lower(tostring(query or ""))
+    local shown = 0
+    for _, holder in ipairs(self.SearchItems) do
+        if holder and holder.Parent then
+            local match = query == "" or string.find(string.lower(holder:GetAttribute("ZayroSearchText") or ""), query, 1, true) ~= nil
+            holder.Visible = match
+            if match then shown = shown + 1 end
+        end
+    end
+    return shown
+end
+
+function Zayro:GetStats()
+    local tabs, sessions = #self.Tabs, 0
+    for _, tab in ipairs(self.Tabs) do
+        if tab.Page then
+            local bar = tab.Page:FindFirstChild("Sessions")
+            if bar then
+                for _, child in ipairs(bar:GetChildren()) do
+                    if child:IsA("TextButton") then sessions = sessions + 1 end
+                end
+            end
+        end
+    end
+    return {Tabs = tabs, Sessions = sessions, ActiveToggles = self.ActiveToggles or 0}
+end
+
+function Zayro:SetAccent(color)
+    if typeof(color) ~= "Color3" then return end
+    local previous = C.Red
+    C.Red = color
+    for _, item in ipairs(self.Gui:GetDescendants()) do
+        if item:IsA("Frame") and item.BackgroundColor3 == previous then
+            item.BackgroundColor3 = color
+        elseif item:IsA("UIStroke") and item.Color == previous then
+            item.Color = color
+        end
+    end
+end
+
+function Zayro:SetTransparency(value)
+    value = math.clamp(tonumber(value) or 0, 0, 0.45)
+    for _, item in ipairs(self.Gui:GetDescendants()) do
+        if item:IsA("Frame") and (item.Name == "Window" or item.Name == "Content" or item.Name == "Sidebar") then
+            item.BackgroundTransparency = value
+        end
+    end
+end
+
+function Zayro:SetScale(value)
+    if self.WindowScale then
+        self.BaseScale = math.clamp(tonumber(value) or 1, 0.55, 1.25)
+        self.WindowScale.Scale = self.BaseScale
+    end
+end
+
 function Zayro:Destroy()
     self.Destroyed = true
+    if self.KeyConnection then self.KeyConnection:Disconnect() end
     if self.Gui then self.Gui:Destroy() end
 end
 
