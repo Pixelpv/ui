@@ -140,4 +140,5 @@ local About = Settings:CreateSection("About")
 About:AddLabel("Zayro Hub UI Library")
 About:AddLabel("Executor-ready • Dark graphite • Crimson accent")
 
+refreshDashboard()
 Window:Notify("Zayro Hub", "Interface loaded successfully.")
