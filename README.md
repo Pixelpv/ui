@@ -9,7 +9,8 @@ A lightweight Roblox Luau interface library for Zayro Hub, designed to be loaded
 - Sidebar tabs with built-in Lucide-style vector icons
 - Horizontal session navigation at the top of each tab, with scrollable session content
 - Floating image button to restore the minimized window
-- Buttons, toggles, labels, dropdowns and sliders
+- Buttons, toggles, labels, image labels and image toggles
+- Dashboard, function search, keybind and appearance controls
 - Toast notifications
 - Touch-friendly input support
 
@@ -53,10 +54,16 @@ Window:Notify("Zayro Hub", "Loaded successfully")
 - `Section:AddButton(text, callback)`
 - `Section:AddToggle(text, default, callback)` — returns `Set(value)` and `Get()`.
 - `Section:AddLabel(text)`
+- `Section:AddImageLabel(text, imageId, description)` — creates a label card with an image on the left.
+- `Section:AddImageToggle(text, imageId, default, callback)` — creates a toggle row with an image on the left; returns `Set(value)` and `Get()`.
 - `Section:AddDropdown(text, values, callback)` — returns `Get()`.
 - `Section:AddSlider(text, min, max, default, callback)` — returns `Set(value)` and `Get()`.
 - `Window:Minimize()` / `Window:Maximize()` — minimize to and restore from the floating image button.
 - `Window:Notify(title, message, duration)`
+- `Window:GetStats()` — returns tab, session and active-toggle counts.
+- `Window:Search(query)` — filters controls by their labels.
+- `Window:SetKeybind(keyCode)` — changes the keyboard minimize/restore shortcut.
+- `Window:SetScale(value)` / `Window:SetTransparency(value)`
 - `Window:Destroy()`
 
 This repository contains UI components only; connect callbacks to your own project logic.
