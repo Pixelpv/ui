@@ -24,8 +24,8 @@ local Window = Zayro.new({
 local Main = Window:CreateTab("Main", "house")
 
 local Overview = Main:CreateSection("Overview")
-Overview:AddLabel("Welcome to Zayro Hub.")
-Overview:AddLabel("Manage your farming tools from one clean control panel.")
+Overview:AddLabel("LABEL TEST  •  Welcome to Zayro Hub.")
+Overview:AddLabel("This is a styled information card. Labels now have their own visible panel.")
 
 local Farming = Main:CreateSection("Farming")
 Farming:AddToggle("Auto Farm Level", false, function(state)
