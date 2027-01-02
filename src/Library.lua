@@ -515,6 +515,7 @@ function Zayro.new(options)
 end
 
 function Zayro:CreateTab(name, icon)
+    local owner = self
     local page = make("Frame", {
         Name = name:gsub("%W", "") .. "Page",
         Size = UDim2.fromScale(1, 1),
@@ -648,7 +649,7 @@ function Zayro:CreateTab(name, icon)
         local function row(height, searchText)
             local holder = make("Frame", {Size = UDim2.new(1, 0, 0, height or 36), BackgroundTransparency = 1}, section)
             holder:SetAttribute("ZayroSearchText", tostring(searchText or ""))
-            table.insert(self.SearchItems, holder)
+            table.insert(owner.SearchItems, holder)
             return holder
         end
 
@@ -721,11 +722,11 @@ function Zayro:CreateTab(name, icon)
             }, switch)
             round(knob, 10)
             local state = default == true
-            if state then self.ActiveToggles = (self.ActiveToggles or 0) + 1 end
+            if state then owner.ActiveToggles = (owner.ActiveToggles or 0) + 1 end
             local function set(value)
                 local nextState = value == true
                 if state ~= nextState then
-                    self.ActiveToggles = math.max(0, self.ActiveToggles + (nextState and 1 or -1))
+                    owner.ActiveToggles = math.max(0, owner.ActiveToggles + (nextState and 1 or -1))
                 end
                 state = nextState
                 animate(switch, {BackgroundColor3 = state and C.Red or C.Raised})
@@ -837,11 +838,11 @@ function Zayro:CreateTab(name, icon)
             round(knob, 10)
 
             local state = default == true
-            if state then self.ActiveToggles = (self.ActiveToggles or 0) + 1 end
+            if state then owner.ActiveToggles = (owner.ActiveToggles or 0) + 1 end
             local function set(value)
                 local nextState = value == true
                 if state ~= nextState then
-                    self.ActiveToggles = math.max(0, self.ActiveToggles + (nextState and 1 or -1))
+                    owner.ActiveToggles = math.max(0, owner.ActiveToggles + (nextState and 1 or -1))
                 end
                 state = nextState
                 animate(switch, {BackgroundColor3 = state and C.Red or C.Raised})
@@ -1113,7 +1114,7 @@ function Zayro:GetStats()
             end
         end
     end
-    return {Tabs = tabs, Sessions = sessions, ActiveToggles = self.ActiveToggles or 0}
+    return {Tabs = tabs, Sessions = sessions, ActiveToggles = owner.ActiveToggles or 0}
 end
 
 function Zayro:SetAccent(color)
