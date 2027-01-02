@@ -387,6 +387,28 @@ function Zayro.new(options)
     pageHint.Position = UDim2.fromOffset(26, 45)
     pageHint.Size = UDim2.new(1, -50, 0, 17)
 
+    local searchBox = make("TextBox", {
+        Name = "FunctionSearch",
+        AnchorPoint = Vector2.new(1, 0),
+        Position = UDim2.new(1, -25, 0, 17),
+        Size = UDim2.fromOffset(175, 29),
+        BackgroundColor3 = C.Raised,
+        BorderSizePixel = 0,
+        Text = "",
+        PlaceholderText = "Search functions...",
+        PlaceholderColor3 = C.Dim,
+        TextColor3 = C.Text,
+        TextSize = 9,
+        Font = Enum.Font.Gotham,
+        ClearTextOnFocus = false,
+    }, content)
+    round(searchBox, 8)
+    outline(searchBox, C.Border, 0.2)
+    inset(searchBox, 10, 8, 0, 0)
+    searchBox.FocusLost:Connect(function()
+        self:Search(searchBox.Text)
+    end)
+
     local pageHost = make("Frame", {
         Name = "Pages",
         Position = UDim2.fromOffset(25, 75),
