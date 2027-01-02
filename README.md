@@ -1,6 +1,6 @@
 # Zayro UI
 
-A lightweight Roblox Luau interface library for Zayro Hub.
+A lightweight Roblox Luau interface library for Zayro Hub, designed to be loaded directly from a Roblox executor (not Roblox Studio).
 
 ## Style
 
@@ -12,14 +12,17 @@ A lightweight Roblox Luau interface library for Zayro Hub.
 - Toast notifications
 - Touch-friendly input support
 
-## Installation
+## Run from an executor
 
-Place `src/Library.lua` in your project as a ModuleScript named `Library`, then require it from a LocalScript.
+Copy the complete script from [examples/Executor.lua](examples/Executor.lua) and execute it in your executor.
+
+The example downloads `src/Library.lua` from this repository using `game:HttpGet` and evaluates it with `loadstring`. Your executor must support those functions and permit the request. No ModuleScript or Roblox Studio setup is required.
 
 ## Quick start
 
 ```lua
-local Zayro = require(path.to.Library)
+local LibraryURL = "https://raw.githubusercontent.com/Pixelpv/ui/main/src/Library.lua"
+local Zayro = loadstring(game:HttpGet(LibraryURL))()
 
 local Window = Zayro.new({
     Title = "ZAYRO HUB",
@@ -39,8 +42,6 @@ end)
 
 Window:Notify("Zayro Hub", "Loaded successfully")
 ```
-
-See [examples/Example.client.lua](examples/Example.client.lua) for a fuller example.
 
 ## API
 
