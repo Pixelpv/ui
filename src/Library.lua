@@ -631,9 +631,26 @@ function Zayro:CreateTab(name, icon)
         end
 
         function sectionApi:AddLabel(caption)
-            local holder = row(22)
-            local item = text(holder, caption, 9, C.Muted, Enum.Font.Gotham)
-            item.Size = UDim2.fromScale(1, 1)
+            local holder = row(42)
+            local card = make("Frame", {
+                Size = UDim2.fromScale(1, 1),
+                BackgroundColor3 = C.Card,
+                BorderSizePixel = 0,
+            }, holder)
+            round(card, 9)
+            outline(card, C.Border, 0.28)
+            local accent = make("Frame", {
+                Position = UDim2.fromOffset(0, 9),
+                Size = UDim2.fromOffset(3, 24),
+                BackgroundColor3 = C.Red,
+                BorderSizePixel = 0,
+            }, card)
+            round(accent, 2)
+            local item = text(card, caption, 9, C.Text, Enum.Font.GothamMedium)
+            item.Position = UDim2.fromOffset(13, 4)
+            item.Size = UDim2.new(1, -24, 1, -8)
+            item.TextWrapped = true
+            item.TextYAlignment = Enum.TextYAlignment.Center
             return item
         end
 
@@ -817,7 +834,60 @@ function Zayro:Minimize()
     round(floating, 16)
     outline(floating, C.Red, 0)
     self.RestoreButton = floating
+
+    -- Drag the floating restore image on both mouse and touch.
+    local dragging = false
+    local dragged = false
+    local dragInput = nil
+    local dragStart = nil
+    local startPosition = nil
+    local dragChangedConnection
+    local dragEndedConnection
+
+    floating.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            dragging = true
+            dragged = false
+            dragInput = input
+            dragStart = input.Position
+            startPosition = floating.Position
+
+            if dragChangedConnection then dragChangedConnection:Disconnect() end
+            if dragEndedConnection then dragEndedConnection:Disconnect() end
+
+            dragChangedConnection = UserInputService.InputChanged:Connect(function(changed)
+                if not dragging then return end
+                if changed.UserInputType == Enum.UserInputType.MouseMovement
+                    or changed.UserInputType == Enum.UserInputType.Touch then
+                    local delta = changed.Position - dragStart
+                    if math.abs(delta.X) > 5 or math.abs(delta.Y) > 5 then
+                        dragged = true
+                    end
+                    floating.Position = UDim2.new(
+                        startPosition.X.Scale,
+                        startPosition.X.Offset + delta.X,
+                        startPosition.Y.Scale,
+                        startPosition.Y.Offset + delta.Y
+                    )
+                end
+            end)
+
+            dragEndedConnection = UserInputService.InputEnded:Connect(function(ended)
+                if ended == dragInput
+                    or ended.UserInputType == Enum.UserInputType.MouseButton1 then
+                    dragging = false
+                    if dragChangedConnection then dragChangedConnection:Disconnect(); dragChangedConnection = nil end
+                    if dragEndedConnection then dragEndedConnection:Disconnect(); dragEndedConnection = nil end
+                end
+            end)
+        end
+    end)
+
     floating.MouseButton1Click:Connect(function()
+        if dragged then
+            dragged = false
+            return
+        end
         self:Maximize()
     end)
 end
