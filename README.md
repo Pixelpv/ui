@@ -6,7 +6,7 @@ A lightweight Roblox Luau interface library for Zayro Hub, designed to be loaded
 
 - Dark surfaces with red accents
 - Draggable window
-- Sidebar tabs
+- Sidebar tabs with built-in Lucide-style vector icons
 - Sections and scrolling pages
 - Buttons, toggles, labels, dropdowns and sliders
 - Toast notifications
@@ -14,7 +14,7 @@ A lightweight Roblox Luau interface library for Zayro Hub, designed to be loaded
 
 ## Run from an executor
 
-Copy the complete script from [examples/Example.client.lua](examples/Executor.lua) and execute it in your executor.
+Copy the complete script from [examples/Example.client.lua](examples/Example.client.lua) and execute it in your executor.
 
 The example downloads `src/Library.lua` from this repository using `game:HttpGet` and evaluates it with `loadstring`. Your executor must support those functions and permit the request. No ModuleScript or Roblox Studio setup is required.
 
@@ -29,7 +29,7 @@ local Window = Zayro.new({
     Subtitle = "BLOX FRUITS  •  CONTROL CENTER",
 })
 
-local Main = Window:CreateTab("Main", "⌂")
+local Main = Window:CreateTab("Main", "house")
 local Farm = Main:CreateSection("Main Farm")
 
 Farm:AddToggle("Auto Farm Level", false, function(enabled)
@@ -46,7 +46,7 @@ Window:Notify("Zayro Hub", "Loaded successfully")
 ## API
 
 - `Zayro.new(options)` — creates the window.
-- `Window:CreateTab(name, icon)` — creates a tab.
+- `Window:CreateTab(name, icon)` — creates a tab. Use built-in icon names such as `house`, `swords`, `waves`, `settings`, `compass`, `shield`, `anchor`, `target`, `ship`, `skull`, `crown`, `map`, `zap`, `backpack`, `scroll`, or `fruit`. Existing text/emoji glyphs remain supported as a fallback.
 - `Tab:CreateSection(name)` — creates a section.
 - `Section:AddButton(text, callback)`
 - `Section:AddToggle(text, default, callback)` — returns `Set(value)` and `Get()`.
