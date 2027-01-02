@@ -107,6 +107,18 @@ function Zayro.new(options)
     }, gui)
     round(main, 15)
     outline(main, Color3.fromRGB(57, 58, 72), 0.12)
+
+    -- Keep the full interface inside smaller mobile screens.
+    local camera = workspace.CurrentCamera
+    if camera then
+        local viewport = camera.ViewportSize
+        local fit = math.min((viewport.X - 20) / 760, (viewport.Y - 20) / 485, 1)
+        local scale = make("UIScale", {Scale = math.max(0.45, fit)}, main)
+        camera:GetPropertyChangedSignal("ViewportSize"):Connect(function()
+            local size = camera.ViewportSize
+            scale.Scale = math.max(0.45, math.min((size.X - 20) / 760, (size.Y - 20) / 485, 1))
+        end)
+    end
     self.Main = main
 
     -- Topbar
