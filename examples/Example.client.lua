@@ -21,6 +21,8 @@ local Window = Zayro.new({
     ToggleKey = Enum.KeyCode.RightControl,
 })
 
+local refreshDashboard
+
 -- MAIN
 local Main = Window:CreateTab("Main", "house")
 
@@ -52,7 +54,7 @@ local Dash = Dashboard:CreateSection("Live Overview")
 local tabCountLabel = Dash:AddLabel("Tabs: loading...")
 local sessionCountLabel = Dash:AddLabel("Sessions: loading...")
 local toggleCountLabel = Dash:AddLabel("Active toggles: 0")
-local function refreshDashboard()
+refreshDashboard = function()
     local stats = Window:GetStats()
     tabCountLabel.Text = "Tabs available: " .. stats.Tabs
     sessionCountLabel.Text = "Sessions available: " .. stats.Sessions
@@ -99,6 +101,64 @@ SeaConfig:AddDropdown("Attack Mode", {"M1 Only", "Skills Only", "M1 + Skills"}, 
 end)
 SeaConfig:AddSlider("Boat Height", 1, 100, 9, function(value)
     print("Boat height:", value)
+end)
+
+-- FRUITS
+local Fruits = Window:CreateTab("Fruits", "fruit")
+local FruitStatus = Fruits:CreateSection("Fruit Status")
+FruitStatus:AddImageLabel("Fruit Scanner", "rbxassetid://74734086016648", "Visual preview of the image label component.")
+FruitStatus:AddImageToggle("Auto Collect Fruits", "rbxassetid://74734086016648", false, function(state)
+    print("Auto Collect Fruits:", state)
+    if refreshDashboard then refreshDashboard() end
+end)
+FruitStatus:AddImageToggle("Fruit Notifications", "rbxassetid://74734086016648", true, function(state)
+    print("Fruit Notifications:", state)
+    if refreshDashboard then refreshDashboard() end
+end)
+local FruitOptions = Fruits:CreateSection("Fruit Options")
+FruitOptions:AddLabel("Fruit settings preview")
+FruitOptions:AddDropdown("Fruit Priority", {"Dragon", "Kitsune", "Leopard", "Dough", "Any"}, function(value)
+    print("Fruit priority:", value)
+end)
+FruitOptions:AddToggle("Auto Store Fruit", false, function(state)
+    print("Auto Store Fruit:", state)
+    if refreshDashboard then refreshDashboard() end
+end)
+
+-- TELEPORT
+local Teleport = Window:CreateTab("Teleport", "map")
+local Islands = Teleport:CreateSection("Islands")
+Islands:AddImageLabel("Sea 1", "rbxassetid://74734086016648", "First Sea destination group.")
+Islands:AddToggle("Show Sea 1 Locations", false, function(state) print("Sea 1 locations:", state) end)
+Islands:AddToggle("Show Sea 2 Locations", false, function(state) print("Sea 2 locations:", state) end)
+Islands:AddToggle("Show Sea 3 Locations", false, function(state) print("Sea 3 locations:", state) end)
+local TravelOptions = Teleport:CreateSection("Travel Options")
+TravelOptions:AddLabel("Travel configuration")
+TravelOptions:AddDropdown("Select Sea", {"First Sea", "Second Sea", "Third Sea"})
+TravelOptions:AddToggle("Safe Travel Preview", false, function(state) print("Safe travel preview:", state) end)
+
+-- RACE
+local Race = Window:CreateTab("Race", "shield")
+local RaceProgress = Race:CreateSection("Race Progress")
+RaceProgress:AddImageLabel("Race Overview", "rbxassetid://74734086016648", "Race feature status and options.")
+RaceProgress:AddToggle("Auto Race V2", false, function(state) print("Auto Race V2:", state) end)
+RaceProgress:AddToggle("Auto Race V3", false, function(state) print("Auto Race V3:", state) end)
+RaceProgress:AddToggle("Auto Race Awakening", false, function(state) print("Auto Race Awakening:", state) end)
+local RaceSettings = Race:CreateSection("Race Settings")
+RaceSettings:AddDropdown("Select Race", {"Human", "Rabbit", "Shark", "Angel", "Ghoul", "Cyborg"})
+RaceSettings:AddToggle("Race Notifications", true, function(state) print("Race notifications:", state) end)
+
+-- MISC
+local Misc = Window:CreateTab("Misc", "backpack")
+local Utility = Misc:CreateSection("Utilities")
+Utility:AddImageToggle("Auto Rejoin", "rbxassetid://74734086016648", false, function(state) print("Auto Rejoin:", state) end)
+Utility:AddToggle("Performance Mode", false, function(state) print("Performance mode:", state) end)
+Utility:AddToggle("Show Status Panel", true, function(state) print("Status panel:", state) end)
+local Extra = Misc:CreateSection("Extra")
+Extra:AddImageLabel("Zayro Hub", "rbxassetid://74734086016648", "Executor-ready UI library preview.")
+Extra:AddLabel("More interface components can be added through CreateSection.")
+Extra:AddButton("Show UI information", function()
+    Window:Notify("Zayro UI", "Image labels and image toggles are available.")
 end)
 
 -- SETTINGS
