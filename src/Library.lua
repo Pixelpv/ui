@@ -231,7 +231,7 @@ function Zayro.new(options)
         BorderSizePixel = 0,
         ClipsDescendants = true,
     }, gui)
-    round(main, 15)
+    round(main, 12)
     outline(main, Color3.fromRGB(57, 58, 72), 0.12)
 
     -- Keep the full interface inside smaller mobile screens.
@@ -240,9 +240,12 @@ function Zayro.new(options)
         local viewport = camera.ViewportSize
         local fit = math.min((viewport.X - 20) / 760, (viewport.Y - 20) / 485, 1)
         local scale = make("UIScale", {Scale = math.max(0.45, fit)}, main)
+        self.WindowScale = scale
+        self.BaseScale = scale.Scale
         camera:GetPropertyChangedSignal("ViewportSize"):Connect(function()
             local size = camera.ViewportSize
             scale.Scale = math.max(0.45, math.min((size.X - 20) / 760, (size.Y - 20) / 485, 1))
+            self.BaseScale = scale.Scale
         end)
     end
     self.Main = main
@@ -293,23 +296,6 @@ function Zayro.new(options)
     liveText.Position = UDim2.fromOffset(23, 0)
     liveText.Size = UDim2.new(1, -26, 1, 0)
 
-    local minimize = make("TextButton", {
-        Name = "Minimize",
-        AnchorPoint = Vector2.new(1, 0.5),
-        Position = UDim2.new(1, -52, 0.5, 0),
-        Size = UDim2.fromOffset(28, 28),
-        BackgroundColor3 = C.Raised,
-        Text = "—",
-        TextColor3 = C.Text,
-        TextSize = 17,
-        Font = Enum.Font.GothamBold,
-        AutoButtonColor = false,
-    }, top)
-    round(minimize, 8)
-    minimize.MouseButton1Click:Connect(function()
-        self:Minimize()
-    end)
-
     local close = make("TextButton", {
         AnchorPoint = Vector2.new(1, 0.5),
         Position = UDim2.new(1, -17, 0.5, 0),
@@ -325,7 +311,6 @@ function Zayro.new(options)
     close.MouseButton1Click:Connect(function()
         self:Destroy()
     end)
-    self.MinimizeButton = minimize
 
     local accentLine = make("Frame", {
         Position = UDim2.new(0, 0, 0, 65),
@@ -425,6 +410,80 @@ function Zayro.new(options)
     end)
     UserInputService.InputEnded:Connect(function(input)
         if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then dragging = false end
+    end)
+
+    -- One persistent image control handles both minimize and restore.
+    local floating = make("ImageButton", {
+        Name = "ZayroMinimizeRestore",
+        Position = self.RestorePosition or UDim2.new(0, 22, 0.68, 0),
+        Size = UDim2.fromOffset(58, 58),
+        BackgroundColor3 = C.Panel,
+        Image = self.MinimizeImage,
+        ScaleType = Enum.ScaleType.Crop,
+        AutoButtonColor = false,
+        ZIndex = 100,
+    }, gui)
+    round(floating, 12)
+    outline(floating, C.Red, 0)
+    self.RestoreButton = floating
+
+    local draggingImage = false
+    local movedImage = false
+    local dragStartImage
+    local imageStartPosition
+    local activeTouch
+    local dragMoveConnection
+    local dragEndConnection
+
+    floating.InputBegan:Connect(function(input)
+        if input.UserInputType ~= Enum.UserInputType.MouseButton1
+            and input.UserInputType ~= Enum.UserInputType.Touch then return end
+
+        draggingImage = true
+        movedImage = false
+        activeTouch = input
+        dragStartImage = input.Position
+        imageStartPosition = floating.Position
+
+        if dragMoveConnection then dragMoveConnection:Disconnect() end
+        if dragEndConnection then dragEndConnection:Disconnect() end
+
+        dragMoveConnection = UserInputService.InputChanged:Connect(function(changed)
+            if not draggingImage then return end
+            local isMouseMove = changed.UserInputType == Enum.UserInputType.MouseMovement
+            local isTouchMove = changed == activeTouch
+                or changed.UserInputType == Enum.UserInputType.Touch
+            if isMouseMove or isTouchMove then
+                local delta = changed.Position - dragStartImage
+                if math.abs(delta.X) + math.abs(delta.Y) > 7 then movedImage = true end
+                floating.Position = UDim2.new(
+                    imageStartPosition.X.Scale, imageStartPosition.X.Offset + delta.X,
+                    imageStartPosition.Y.Scale, imageStartPosition.Y.Offset + delta.Y
+                )
+                self.RestorePosition = floating.Position
+            end
+        end)
+
+        dragEndConnection = UserInputService.InputEnded:Connect(function(ended)
+            if ended == activeTouch or ended.UserInputType == Enum.UserInputType.MouseButton1 then
+                draggingImage = false
+                self.RestorePosition = floating.Position
+                if dragMoveConnection then dragMoveConnection:Disconnect(); dragMoveConnection = nil end
+                if dragEndConnection then dragEndConnection:Disconnect(); dragEndConnection = nil end
+            end
+        end)
+    end)
+
+    floating.Activated:Connect(function()
+        if movedImage then
+            movedImage = false
+            return
+        end
+        if self.Minimized then
+            self:Maximize()
+        else
+            self:Minimize()
+        end
     end)
 
     return self
@@ -820,87 +879,35 @@ end
 function Zayro:Minimize()
     if self.Destroyed or self.Minimized then return end
     self.Minimized = true
-    if self.Main then self.Main.Visible = false end
-    local floating = make("ImageButton", {
-        Name = "ZayroRestore",
-        Position = self.RestorePosition or UDim2.new(0, 22, 0.68, 0),
-        Size = UDim2.fromOffset(58, 58),
-        BackgroundColor3 = C.Panel,
-        Image = self.MinimizeImage or "rbxassetid://74734086016648",
-        ScaleType = Enum.ScaleType.Crop,
-        AutoButtonColor = true,
-        ZIndex = 100,
-    }, self.Gui)
-    round(floating, 16)
-    outline(floating, C.Red, 0)
-    self.RestoreButton = floating
-
-    -- Drag the floating restore image on both mouse and touch.
-    local dragging = false
-    local dragged = false
-    local dragInput = nil
-    local dragStart = nil
-    local startPosition = nil
-    local dragChangedConnection
-    local dragEndedConnection
-
-    floating.InputBegan:Connect(function(input)
-        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-            dragging = true
-            dragged = false
-            dragInput = input
-            dragStart = input.Position
-            startPosition = floating.Position
-
-            if dragChangedConnection then dragChangedConnection:Disconnect() end
-            if dragEndedConnection then dragEndedConnection:Disconnect() end
-
-            dragChangedConnection = UserInputService.InputChanged:Connect(function(changed)
-                if not dragging then return end
-                if changed.UserInputType == Enum.UserInputType.MouseMovement
-                    or changed.UserInputType == Enum.UserInputType.Touch then
-                    local delta = changed.Position - dragStart
-                    if math.abs(delta.X) > 5 or math.abs(delta.Y) > 5 then
-                        dragged = true
-                    end
-                    floating.Position = UDim2.new(
-                        startPosition.X.Scale,
-                        startPosition.X.Offset + delta.X,
-                        startPosition.Y.Scale,
-                        startPosition.Y.Offset + delta.Y
-                    )
-                    self.RestorePosition = floating.Position
-                end
-            end)
-
-            dragEndedConnection = UserInputService.InputEnded:Connect(function(ended)
-                if ended == dragInput
-                    or ended.UserInputType == Enum.UserInputType.MouseButton1 then
-                    dragging = false
-                    if dragChangedConnection then dragChangedConnection:Disconnect(); dragChangedConnection = nil end
-                    if dragEndedConnection then dragEndedConnection:Disconnect(); dragEndedConnection = nil end
-                end
-            end)
-        end
-    end)
-
-    floating.MouseButton1Click:Connect(function()
-        if dragged then
-            dragged = false
-            return
-        end
-        self:Maximize()
-    end)
+    if self.WindowScale then
+        local tween = TweenService:Create(
+            self.WindowScale,
+            TweenInfo.new(0.20, Enum.EasingStyle.Quart, Enum.EasingDirection.In),
+            {Scale = (self.BaseScale or 1) * 0.88}
+        )
+        tween:Play()
+        tween.Completed:Once(function()
+            if self.Minimized and self.Main then self.Main.Visible = false end
+        end)
+    elseif self.Main then
+        self.Main.Visible = false
+    end
 end
 
 function Zayro:Maximize()
     if self.Destroyed or not self.Minimized then return end
     self.Minimized = false
-    if self.RestoreButton then
-        self.RestoreButton:Destroy()
-        self.RestoreButton = nil
+    if self.Main then
+        self.Main.Visible = true
+        if self.WindowScale then
+            self.WindowScale.Scale = (self.BaseScale or 1) * 0.88
+            TweenService:Create(
+                self.WindowScale,
+                TweenInfo.new(0.24, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
+                {Scale = self.BaseScale or 1}
+            ):Play()
+        end
     end
-    if self.Main then self.Main.Visible = true end
 end
 
 function Zayro:Destroy()
