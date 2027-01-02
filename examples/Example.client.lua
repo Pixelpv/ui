@@ -1,7 +1,17 @@
--- Example.client.lua
--- Place Library.lua in a ModuleScript named Library, then require it.
+-- Zayro UI - Executor example
+-- Execute this whole script in your Roblox executor.
+-- The library is downloaded from the public GitHub repository.
 
-local Zayro = require(script.Parent.Library)
+local LibraryURL = "https://raw.githubusercontent.com/Pixelpv/ui/main/src/Library.lua"
+
+local success, Zayro = pcall(function()
+    return loadstring(game:HttpGet(LibraryURL))()
+end)
+
+if not success then
+    warn("[Zayro UI] Failed to load library:", Zayro)
+    return
+end
 
 local Window = Zayro.new({
     Name = "ZayroHub",
