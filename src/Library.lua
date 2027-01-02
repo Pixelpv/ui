@@ -823,7 +823,7 @@ function Zayro:Minimize()
     if self.Main then self.Main.Visible = false end
     local floating = make("ImageButton", {
         Name = "ZayroRestore",
-        Position = UDim2.new(0, 22, 0.68, 0),
+        Position = self.RestorePosition or UDim2.new(0, 22, 0.68, 0),
         Size = UDim2.fromOffset(58, 58),
         BackgroundColor3 = C.Panel,
         Image = self.MinimizeImage or "rbxassetid://74734086016648",
@@ -869,6 +869,7 @@ function Zayro:Minimize()
                         startPosition.Y.Scale,
                         startPosition.Y.Offset + delta.Y
                     )
+                    self.RestorePosition = floating.Position
                 end
             end)
 
