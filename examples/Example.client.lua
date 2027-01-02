@@ -1,70 +1,102 @@
--- Zayro UI - Executor example
--- Execute this whole script in your Roblox executor.
--- The library is downloaded from the public GitHub repository.
+-- Zayro UI - Executor showcase
+-- Execute this script in your Roblox executor.
 
 local LibraryURL = "https://raw.githubusercontent.com/Pixelpv/ui/main/src/Library.lua"
 
-local success, Zayro = pcall(function()
+local loaded, Zayro = pcall(function()
     return loadstring(game:HttpGet(LibraryURL))()
 end)
 
-if not success then
-    warn("[Zayro UI] Failed to load library:", Zayro)
+if not loaded or type(Zayro) ~= "table" then
+    warn("[Zayro Hub] Could not load the UI library:", Zayro)
     return
 end
 
 local Window = Zayro.new({
     Name = "ZayroHub",
     Title = "ZAYRO HUB",
-    Subtitle = "BLOX FRUITS  •  CONTROL CENTER",
+    Subtitle = "BLOX FRUITS  /  ADVANCED CONTROL CENTER",
     Size = UDim2.fromOffset(760, 485),
 })
 
+-- MAIN
 local Main = Window:CreateTab("Main", "⌂")
+
+local Overview = Main:CreateSection("Overview")
+Overview:AddLabel("Welcome to Zayro Hub.")
+Overview:AddLabel("Manage your farming tools from one clean control panel.")
+
+local Farming = Main:CreateSection("Farming")
+Farming:AddToggle("Auto Farm Level", false, function(state)
+    print("[Zayro] Auto Farm Level:", state)
+end)
+Farming:AddToggle("Auto Farm Boss", false, function(state)
+    print("[Zayro] Auto Farm Boss:", state)
+end)
+Farming:AddToggle("Auto Farm Bone", false, function(state)
+    print("[Zayro] Auto Farm Bone:", state)
+end)
+Farming:AddButton("Stop All Features", function()
+    print("[Zayro] Stop All pressed")
+    Window:Notify("Zayro Hub", "Stop All button pressed.")
+end)
+
+-- QUEST
 local Quest = Window:CreateTab("Quest", "◇")
-local Sea = Window:CreateTab("Sea Events", "≈")
-local Settings = Window:CreateTab("Settings", "⚙")
 
-local Farm = Main:CreateSection("Main Farm")
-Farm:AddToggle("Auto Farm Level", false, function(enabled)
-    print("Auto Farm Level:", enabled)
-end)
-Farm:AddToggle("Auto Farm Boss", false, function(enabled)
-    print("Auto Farm Boss:", enabled)
-end)
-Farm:AddButton("Stop All", function()
-    print("Stop all requested")
-end)
-
-local QuestSection = Quest:CreateSection("Progression")
-QuestSection:AddDropdown("Select Quest", {
+local Progression = Quest:CreateSection("Progression")
+Progression:AddLabel("Choose a progression module to preview the dropdown.")
+Progression:AddDropdown("Select Quest", {
     "Bartilo",
     "Saber",
+    "Saber V2",
     "Tushita",
     "Yama",
-    "CDK",
+    "Cursed Dual Katana",
 }, function(value)
-    print("Quest selected:", value)
+    print("[Zayro] Quest selected:", value)
+end)
+Progression:AddToggle("Auto Start Selected Quest", false, function(state)
+    print("[Zayro] Auto Quest:", state)
 end)
 
+-- SEA EVENTS
+local Sea = Window:CreateTab("Sea Events", "≈")
+
+local Events = Sea:CreateSection("Sea Events")
+Events:AddToggle("Auto Sea Events", false, function(state) print("Auto Sea Events:", state) end)
+Events:AddToggle("Auto Sea Beast", false, function(state) print("Auto Sea Beast:", state) end)
+Events:AddToggle("Auto Terrorshark", false, function(state) print("Auto Terrorshark:", state) end)
+Events:AddToggle("Auto Ship Raid", false, function(state) print("Auto Ship Raid:", state) end)
+Events:AddToggle("Auto Piranha", false, function(state) print("Auto Piranha:", state) end)
+
 local SeaConfig = Sea:CreateSection("Sea Config")
-SeaConfig:AddDropdown("Select Boat", {
-    "Guardian",
-    "Beast Hunter",
-    "Sleigh",
-}, function(value)
+SeaConfig:AddDropdown("Select Boat", {"Guardian", "Beast Hunter", "Sleigh"}, function(value)
     print("Boat:", value)
+end)
+SeaConfig:AddDropdown("Attack Mode", {"M1 Only", "Skills Only", "M1 + Skills"}, function(value)
+    print("Attack mode:", value)
 end)
 SeaConfig:AddSlider("Boat Height", 1, 100, 9, function(value)
     print("Boat height:", value)
 end)
 
-local UiSettings = Settings:CreateSection("Interface")
-UiSettings:AddToggle("Show Notifications", true, function(enabled)
-    print("Notifications:", enabled)
+-- SETTINGS
+local Settings = Window:CreateTab("Settings", "⚙")
+
+local Interface = Settings:CreateSection("Interface")
+Interface:AddToggle("Show Notifications", true, function(state)
+    print("Notifications:", state)
 end)
-UiSettings:AddButton("Test Notification", function()
-    Window:Notify("Zayro Hub", "Interface loaded successfully.")
+Interface:AddToggle("Compact Mode", false, function(state)
+    print("Compact mode:", state)
+end)
+Interface:AddButton("Test Notification", function()
+    Window:Notify("Zayro Hub", "The notification system is working.")
 end)
 
-Window:Notify("Zayro Hub", "UI loaded successfully.")
+local About = Settings:CreateSection("About")
+About:AddLabel("Zayro Hub UI Library")
+About:AddLabel("Executor-ready • Dark graphite • Crimson accent")
+
+Window:Notify("Zayro Hub", "Interface loaded successfully.")
