@@ -17,7 +17,7 @@ local Window = Zayro.new({
     Name = "ZayroHub",
     Title = "ZAYRO HUB",
     Subtitle = "BLOX FRUITS  •  CONTROL CENTER",
-    Size = UDim2.fromOffset(680, 440),
+    Size = UDim2.fromOffset(760, 485),
 })
 
 local Main = Window:CreateTab("Main", "⌂")
