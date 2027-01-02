@@ -220,6 +220,7 @@ function Zayro.new(options)
     local ok = pcall(function() gui.Parent = CoreGui end)
     if not ok then gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui") end
     self.Gui = gui
+    self.MinimizeImage = options.MinimizeImage or "rbxassetid://74734086016648"
 
     local main = make("Frame", {
         Name = "Window",
@@ -275,7 +276,7 @@ function Zayro.new(options)
 
     local live = make("Frame", {
         AnchorPoint = Vector2.new(1, 0.5),
-        Position = UDim2.new(1, -64, 0.5, 0),
+        Position = UDim2.new(1, -105, 0.5, 0),
         Size = UDim2.fromOffset(104, 27),
         BackgroundColor3 = Color3.fromRGB(22, 35, 30),
         BorderSizePixel = 0,
@@ -292,6 +293,23 @@ function Zayro.new(options)
     liveText.Position = UDim2.fromOffset(23, 0)
     liveText.Size = UDim2.new(1, -26, 1, 0)
 
+    local minimize = make("TextButton", {
+        Name = "Minimize",
+        AnchorPoint = Vector2.new(1, 0.5),
+        Position = UDim2.new(1, -52, 0.5, 0),
+        Size = UDim2.fromOffset(28, 28),
+        BackgroundColor3 = C.Raised,
+        Text = "—",
+        TextColor3 = C.Text,
+        TextSize = 17,
+        Font = Enum.Font.GothamBold,
+        AutoButtonColor = false,
+    }, top)
+    round(minimize, 8)
+    minimize.MouseButton1Click:Connect(function()
+        self:Minimize()
+    end)
+
     local close = make("TextButton", {
         AnchorPoint = Vector2.new(1, 0.5),
         Position = UDim2.new(1, -17, 0.5, 0),
@@ -307,6 +325,7 @@ function Zayro.new(options)
     close.MouseButton1Click:Connect(function()
         self:Destroy()
     end)
+    self.MinimizeButton = minimize
 
     local accentLine = make("Frame", {
         Position = UDim2.new(0, 0, 0, 65),
@@ -412,19 +431,36 @@ function Zayro.new(options)
 end
 
 function Zayro:CreateTab(name, icon)
-    local page = make("ScrollingFrame", {
+    local page = make("Frame", {
         Name = name:gsub("%W", "") .. "Page",
         Size = UDim2.fromScale(1, 1),
         BackgroundTransparency = 1,
         BorderSizePixel = 0,
-        ScrollBarThickness = 2,
-        ScrollBarImageColor3 = C.Red,
-        CanvasSize = UDim2.new(),
-        AutomaticCanvasSize = Enum.AutomaticSize.Y,
         Visible = false,
     }, self.PageHost)
-    inset(page, 1, 8, 2, 10)
-    make("UIListLayout", {Padding = UDim.new(0, 13), SortOrder = Enum.SortOrder.LayoutOrder}, page)
+    local sessionBar = make("ScrollingFrame", {
+        Name = "Sessions",
+        Size = UDim2.new(1, 0, 0, 39),
+        BackgroundTransparency = 1,
+        BorderSizePixel = 0,
+        ScrollBarThickness = 0,
+        ScrollingDirection = Enum.ScrollingDirection.X,
+        CanvasSize = UDim2.new(),
+        AutomaticCanvasSize = Enum.AutomaticSize.X,
+    }, page)
+    local sessionLayout = make("UIListLayout", {
+        FillDirection = Enum.FillDirection.Horizontal,
+        Padding = UDim.new(0, 7),
+        SortOrder = Enum.SortOrder.LayoutOrder,
+    }, sessionBar)
+    local sessionHost = make("Frame", {
+        Name = "SessionContent",
+        Position = UDim2.fromOffset(0, 48),
+        Size = UDim2.new(1, 0, 1, -48),
+        BackgroundTransparency = 1,
+        ClipsDescendants = true,
+    }, page)
+    self.ActiveSession = nil
 
     local button = make("TextButton", {
         Name = name .. "Tab",
@@ -474,30 +510,52 @@ function Zayro:CreateTab(name, icon)
 
     local api = {}
     function api:CreateSection(sectionName)
-        local section = make("Frame", {
-            Name = sectionName:gsub("%W", "") .. "Section",
-            Size = UDim2.new(1, -2, 0, 50),
-            AutomaticSize = Enum.AutomaticSize.Y,
-            BackgroundColor3 = C.Card,
+        local panel = make("ScrollingFrame", {
+            Name = sectionName:gsub("%W", "") .. "Session",
+            Size = UDim2.fromScale(1, 1),
+            BackgroundTransparency = 1,
             BorderSizePixel = 0,
-        }, page)
-        round(section, 11)
-        outline(section, C.Border, 0.18)
+            ScrollBarThickness = 2,
+            ScrollBarImageColor3 = C.Red,
+            CanvasSize = UDim2.new(),
+            AutomaticCanvasSize = Enum.AutomaticSize.Y,
+            Visible = false,
+        }, sessionHost)
+        inset(panel, 1, 8, 2, 10)
+        make("UIListLayout", {Padding = UDim.new(0, 13), SortOrder = Enum.SortOrder.LayoutOrder}, panel)
+
+        local sessionButton = make("TextButton", {
+            Name = sectionName .. "SessionTab",
+            Size = UDim2.fromOffset(math.max(94, #sectionName * 7 + 27), 32),
+            BackgroundColor3 = C.Raised,
+            Text = sectionName,
+            TextColor3 = C.Muted,
+            TextSize = 9,
+            Font = Enum.Font.GothamBold,
+            AutoButtonColor = false,
+        }, sessionBar)
+        round(sessionButton, 8)
+        outline(sessionButton, C.Border, 0.25)
+
+        local session = {Name = sectionName, Panel = panel, Button = sessionButton}
+        local function activateSession()
+            for _, other in ipairs(api.Sessions) do
+                other.Panel.Visible = false
+                other.Button.BackgroundColor3 = C.Raised
+                other.Button.TextColor3 = C.Muted
+            end
+            panel.Visible = true
+            sessionButton.BackgroundColor3 = C.RedSoft
+            sessionButton.TextColor3 = C.Text
+            api.ActiveSession = session
+        end
+        api.Sessions = api.Sessions or {}
+        table.insert(api.Sessions, session)
+        sessionButton.MouseButton1Click:Connect(activateSession)
+        if #api.Sessions == 1 then activateSession() end
+
+        local section = panel
         inset(section, 14, 14, 12, 13)
-        make("UIListLayout", {Padding = UDim.new(0, 9), SortOrder = Enum.SortOrder.LayoutOrder}, section)
-
-        local headingRow = make("Frame", {Size = UDim2.new(1, 0, 0, 22), BackgroundTransparency = 1}, section)
-        local heading = text(headingRow, sectionName, 11, C.Text, Enum.Font.GothamBold)
-        heading.Size = UDim2.new(1, -25, 1, 0)
-        local tinyMark = make("Frame", {
-            AnchorPoint = Vector2.new(1, 0.5),
-            Position = UDim2.new(1, 0, 0.5, 0),
-            Size = UDim2.fromOffset(18, 3),
-            BackgroundColor3 = C.Red,
-            BorderSizePixel = 0,
-        }, headingRow)
-        round(tinyMark, 3)
-
         local sectionApi = {}
         local function row(height)
             return make("Frame", {Size = UDim2.new(1, 0, 0, height or 36), BackgroundTransparency = 1}, section)
@@ -740,6 +798,41 @@ function Zayro:Notify(titleText, message, duration)
             if toast.Parent then toast:Destroy() end
         end
     end)
+end
+
+function Zayro:Minimize()
+    if self.Destroyed or self.Minimized then return end
+    self.Minimized = true
+    if self.Main then self.Main.Visible = false end
+    if self.MinimizeButton and self.MinimizeButton.Parent then
+        self.MinimizeButton:Destroy()
+    end
+    local floating = make("ImageButton", {
+        Name = "ZayroRestore",
+        Position = UDim2.new(0, 22, 0.68, 0),
+        Size = UDim2.fromOffset(58, 58),
+        BackgroundColor3 = C.Panel,
+        Image = self.MinimizeImage or "rbxassetid://74734086016648",
+        ScaleType = Enum.ScaleType.Crop,
+        AutoButtonColor = true,
+        ZIndex = 100,
+    }, self.Gui)
+    round(floating, 16)
+    outline(floating, C.Red, 0)
+    self.RestoreButton = floating
+    floating.MouseButton1Click:Connect(function()
+        self:Maximize()
+    end)
+end
+
+function Zayro:Maximize()
+    if self.Destroyed or not self.Minimized then return end
+    self.Minimized = false
+    if self.RestoreButton then
+        self.RestoreButton:Destroy()
+        self.RestoreButton = nil
+    end
+    if self.Main then self.Main.Visible = true end
 end
 
 function Zayro:Destroy()
