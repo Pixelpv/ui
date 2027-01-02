@@ -1114,7 +1114,7 @@ function Zayro:GetStats()
             end
         end
     end
-    return {Tabs = tabs, Sessions = sessions, ActiveToggles = owner.ActiveToggles or 0}
+    return {Tabs = tabs, Sessions = sessions, ActiveToggles = self.ActiveToggles or 0}
 end
 
 function Zayro:SetAccent(color)
