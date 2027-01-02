@@ -20,7 +20,7 @@ local Window = Zayro.new({
 })
 
 -- MAIN
-local Main = Window:CreateTab("Main", "⌂")
+local Main = Window:CreateTab("Main", "house")
 
 local Overview = Main:CreateSection("Overview")
 Overview:AddLabel("Welcome to Zayro Hub.")
@@ -42,7 +42,7 @@ Farming:AddButton("Stop All Features", function()
 end)
 
 -- QUEST
-local Quest = Window:CreateTab("Quest", "◇")
+local Quest = Window:CreateTab("Quest", "swords")
 
 local Progression = Quest:CreateSection("Progression")
 Progression:AddLabel("Choose a progression module to preview the dropdown.")
@@ -61,7 +61,7 @@ Progression:AddToggle("Auto Start Selected Quest", false, function(state)
 end)
 
 -- SEA EVENTS
-local Sea = Window:CreateTab("Sea Events", "≈")
+local Sea = Window:CreateTab("Sea Events", "waves")
 
 local Events = Sea:CreateSection("Sea Events")
 Events:AddToggle("Auto Sea Events", false, function(state) print("Auto Sea Events:", state) end)
@@ -82,7 +82,7 @@ SeaConfig:AddSlider("Boat Height", 1, 100, 9, function(value)
 end)
 
 -- SETTINGS
-local Settings = Window:CreateTab("Settings", "⚙")
+local Settings = Window:CreateTab("Settings", "settings")
 
 local Interface = Settings:CreateSection("Interface")
 Interface:AddToggle("Show Notifications", true, function(state)
